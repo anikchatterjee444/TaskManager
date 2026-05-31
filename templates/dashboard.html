@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taskflow — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="nav-left">
+        <div class="logo-mark">
+            <svg viewBox="0 0 16 16"><path d="M2 3h12v2H2V3zm0 4h8v2H2V7zm0 4h10v2H2v-2z"/></svg>
+        </div>
+        <span class="logo-text">Taskflow</span>
+        <div class="nav-divider"></div>
+        <span style="font-size:13px; color:var(--text-3);">Workspace</span>
+    </div>
+    <div class="nav-right">
+        <div class="user-badge">
+            <div class="user-avatar">{{ username[0]|upper }}</div>
+            {{ username }}
+        </div>
+        <button class="theme-btn" id="themeBtn" title="Toggle theme">
+            <i class="ti ti-moon"></i>
+        </button>
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+            <i class="ti ti-logout" style="font-size:14px"></i>
+            Logout
+        </a>
+    </div>
+</nav>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+    <div class="stat-item">
+        <span class="stat-label">Total tasks</span>
+        <span class="stat-value" id="statTotal">–</span>
+        <span class="stat-sub">all time</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-label">To do</span>
+        <span class="stat-value" id="statTodo">–</span>
+        <span class="stat-sub">queued</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-label">In progress</span>
+        <span class="stat-value" id="statInprogress">–</span>
+        <span class="stat-sub">active</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-label">Done</span>
+        <span class="stat-value" id="statDone">–</span>
+        <span class="stat-sub">completed</span>
+    </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+    <div class="search-wrap">
+        <i class="ti ti-search search-icon"></i>
+        <input type="text" id="searchInput" placeholder="Search tasks, tags…">
+    </div>
+    <div class="filter-group">
+        <select class="filter-select" id="filterPriority">
+            <option value="">All priorities</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+        </select>
+        <select class="filter-select" id="filterDue">
+            <option value="">Any due date</option>
+            <option value="overdue">Overdue</option>
+            <option value="today">Due today</option>
+            <option value="week">Due this week</option>
+        </select>
+        <select class="filter-select" id="sortBy">
+            <option value="created">Newest first</option>
+            <option value="priority">By priority</option>
+            <option value="due">By due date</option>
+            <option value="title">A → Z</option>
+        </select>
+    </div>
+    <div class="toolbar-right">
+        <button class="add-task-btn" id="openTaskModal">
+            <i class="ti ti-plus" style="font-size:15px"></i>
+            New task
+        </button>
+    </div>
+</div>
+
+<!-- BOARD -->
+<div class="board-wrap">
+    <div id="boardArea">
+        <div class="loading-overlay">
+            <div class="spinner"></div> Loading…
+        </div>
+    </div>
+</div>
+
+<!-- MODAL -->
+<div id="taskModal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalHeading">New task</h2>
+            <button class="close-x" id="closeModal">
+                <i class="ti ti-x" style="font-size:15px"></i>
+            </button>
+        </div>
+        <form id="taskForm">
+            <div class="modal-body">
+                <div class="input-group">
+                    <label>Title</label>
+                    <input type="text" id="fTitle" placeholder="Task title…" required>
+                </div>
+                <div class="input-group">
+                    <label>Description</label>
+                    <textarea id="fDescription" rows="3" placeholder="Optional details…"></textarea>
+                </div>
+                <div class="input-row">
+                    <div class="input-group" style="margin-bottom:0">
+                        <label>Stage</label>
+                        <select id="fStage">
+                            <option value="Todo">Todo</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Done">Done</option>
+                        </select>
+                    </div>
+                    <div class="input-group" style="margin-bottom:0">
+                        <label>Priority</label>
+                        <select id="fPriority">
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-top:14px">
+                    <div class="input-group">
+                        <label>Due date</label>
+                        <input type="date" id="fDueDate">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Tags <span style="font-weight:400; text-transform:none; letter-spacing:0; color:var(--text-3)">(comma separated)</span></label>
+                    <input type="text" id="fTags" placeholder="design, frontend, urgent…">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-cancel-btn" id="cancelBtn">Cancel</button>
+                <button type="submit" class="modal-save-btn" id="saveBtn">Save task</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
